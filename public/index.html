@@ -80,12 +80,12 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #album div{position:absolute;inset:0;opacity:0;transition:opacity .22s}
 #album div.on{opacity:1}
 #album i{position:absolute;inset:-30px;background:center/cover;filter:blur(22px) brightness(.5)}
-#album img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#album img,#album video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .fotos #party{margin:0 auto auto}
 .fotos #party h1{font-size:clamp(40px,min(8vw,13vh),110px);line-height:1.1}.fotos .y{font-size:clamp(40px,min(8vw,13vh),110px)}
 .fotos #party p,.fotos #stars{display:none}
 @media(min-width:641px){.fotos #party h1,.fotos .y{display:inline-block;vertical-align:middle}}
-@media(max-width:640px){.fotos #album img{height:78%;top:9%}}
+@media(max-width:640px){.fotos #album img,.fotos #album video{height:78%;top:9%}}
 .tv nav,.tv small,.tv #ythint{display:none}.tv #yt{position:fixed;right:14px;bottom:14px;width:206px}
 #castmsg{flex-basis:100%;text-align:center;margin:0;text-shadow:0 0 6px var(--deep),0 0 3px var(--deep)}
 nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding-top:14px;margin-top:auto}
@@ -233,7 +233,7 @@ const music=(()=>{
 
 /* ---------- álbum familiar: familia.bin va cifrado (AES-GCM); la llave viaja en el enlace (#k=...) y no se guarda aquí ---------- */
 const album=(()=>{
-  let list=[],i=0,next=0,layers=[],cur=0,halt=false,busy=false;const box=$('album');
+  let list=[],next=0,layers=[],cur=0,halt=false,busy=false;const box=$('album');
   (async()=>{try{
     const k=(location.hash.match(/k=([\w-]+)/)||[])[1];if(!k)return;
     const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -241,12 +241,17 @@ const album=(()=>{
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     const d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
     const n=new DataView(d.buffer).getUint32(0),L=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n;
-    const all=L.map(s=>{const u=URL.createObjectURL(new Blob([d.slice(o,o+s)],{type:'image/jpeg'}));o+=s;return u});
-    for(let j=all.length-1;j>0;j--){const m=R()*(j+1)|0;[all[j],all[m]]=[all[m],all[j]]}
-    box.innerHTML='<div><i></i><img alt=""></div><div><i></i><img alt=""></div>';layers=[...box.children];list=all;ui()
+    const all=L.map(([s,g,v])=>{const u=URL.createObjectURL(new Blob([d.slice(o,o+s)],{type:v?'video/mp4':'image/jpeg'}));o+=s;return {u,g,v}});
+    box.innerHTML='<div><i></i><img alt=""><video muted playsinline hidden></video></div>'.repeat(2);layers=[...box.children];list=all;ui()
   }catch(e){}})();
+  /* mezcla nueva en cada vuelta, sin juntar fotos del mismo momento o viaje */
+  let bag=[],seen=[];
+  function draw(){if(!bag.length)bag=[...list];const far=bag.filter(p=>!seen.some(s=>s.g===p.g)),p=pick(far.length?far:bag);bag.splice(bag.indexOf(p),1);seen=[...seen,p].slice(-3);return p}
   function ui(){const v=mode==='party'&&list.length>0;box.hidden=!v||halt;document.body.classList.toggle('fotos',v&&!halt);$('stop').hidden=!v;$('stop').textContent=halt?'Seguir fotos':'Detener fotos'}
-  async function step(){if(busy)return;busy=true;const n=layers[1-cur],u=list[i++%list.length],im=n.querySelector('img');im.src=u;n.querySelector('i').style.backgroundImage=`url(${u})`;try{await im.decode()}catch(e){}layers[cur].classList.remove('on');n.classList.add('on');cur=1-cur;busy=false}
+  async function step(){if(busy)return;busy=true;const n=layers[1-cur],p=draw(),im=n.querySelector('img'),vd=n.querySelector('video');im.hidden=!!p.v;vd.hidden=!p.v;
+    if(p.v){n.querySelector('i').style.backgroundImage='none';vd.muted=true;vd.src=p.u;try{await vd.play();next=performance.now()+Math.min(7000,(vd.duration||6)*1000-200)}catch(e){next=0}}
+    else{im.src=p.u;n.querySelector('i').style.backgroundImage=`url(${p.u})`;try{await im.decode()}catch(e){}}
+    layers[cur].classList.remove('on');n.classList.add('on');cur=1-cur;busy=false}
   $('stop').onclick=()=>{halt=!halt;ui()};
   return {ui,tick(now){if(mode==='party'&&list.length&&!halt&&now>next){next=now+(calm?4000:1300);step()}}}
 })();
