@@ -8,6 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="¡Feliz Año Nuevo 2027! Cuenta regresiva">
 <meta property="og:description" content="Entra, activa el sonido y espera las 12 con nosotros">
 <meta property="og:url" content="https://feliz-ano-2027.onrender.com/"><meta property="og:image" content="https://feliz-ano-2027.onrender.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="robots" content="noindex,noimageindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400&family=Great+Vibes&family=Outfit:wght@400;600&display=swap">
@@ -28,6 +29,7 @@ button.main{background:#f3cf68;border-color:#f3cf68;color:#2a1a00}
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
+<div id="album" aria-hidden="true" hidden></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <style>
 main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,4vh,48px) 16px 18px;overflow:auto}
@@ -74,6 +76,18 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #ytlink{font-weight:600;min-height:46px;line-height:42px;border-radius:23px;border:2px solid #f3cf68;background:var(--deep);color:#f3cf68;padding:0 18px;text-decoration:none}
 #yt{padding-top:12px;text-align:center}#yt iframe{display:block;margin:auto;width:min(356px,100%);height:200px;border:2px solid #c98f1e;border-radius:10px}
 @media(min-width:1200px){#yt{position:fixed;right:14px;bottom:14px;width:206px}}
+#album{position:fixed;inset:0;background:var(--deep);overflow:hidden}
+#album div{position:absolute;inset:0;opacity:0;transition:opacity .22s}
+#album div.on{opacity:1}
+#album i{position:absolute;inset:-30px;background:center/cover;filter:blur(22px) brightness(.5)}
+#album img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fotos #party{margin:0 auto auto}
+.fotos #party h1{font-size:clamp(40px,min(8vw,13vh),110px);line-height:1.1}.fotos .y{font-size:clamp(40px,min(8vw,13vh),110px)}
+.fotos #party p,.fotos #stars{display:none}
+@media(min-width:641px){.fotos #party h1,.fotos .y{display:inline-block;vertical-align:middle}}
+@media(max-width:640px){.fotos #album img{height:78%;top:9%}}
+.tv nav,.tv small,.tv #ythint{display:none}.tv #yt{position:fixed;right:14px;bottom:14px;width:206px}
+#castmsg{flex-basis:100%;text-align:center;margin:0;text-shadow:0 0 6px var(--deep),0 0 3px var(--deep)}
 nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding-top:14px;margin-top:auto}
 </style>
   <section id="party" hidden>
@@ -90,6 +104,9 @@ nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:cent
       <option value="mx">Medianoche del centro de México</option>
       <option value="co">Medianoche de Colombia</option>
     </select>
+    <button id="stop" hidden>Detener fotos</button>
+    <button id="cast">Proyectar en la tele</button>
+    <p id="castmsg" role="status" hidden></p>
     <a id="ytlink" href="https://www.youtube.com/watch?v=ofiePJYrj20" target="_blank" rel="noopener" hidden>Abrir música de diciembre</a>
   </nav>
   <div id="yt" hidden><div id="ytp"></div><span id="ythint" hidden>Toca ▶ en el video para que suene la música</span></div>
@@ -214,6 +231,26 @@ const music=(()=>{
   }
 })();
 
+/* ---------- álbum familiar: familia.bin va cifrado (AES-GCM); la llave viaja en el enlace (#k=...) y no se guarda aquí ---------- */
+const album=(()=>{
+  let list=[],i=0,next=0,layers=[],cur=0,halt=false,busy=false;const box=$('album');
+  (async()=>{try{
+    const k=(location.hash.match(/k=([\w-]+)/)||[])[1];if(!k)return;
+    const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const q=await fetch('familia.bin');if(!q.ok)return;const b=new Uint8Array(await q.arrayBuffer());
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
+    const n=new DataView(d.buffer).getUint32(0),L=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n;
+    const all=L.map(s=>{const u=URL.createObjectURL(new Blob([d.slice(o,o+s)],{type:'image/jpeg'}));o+=s;return u});
+    for(let j=all.length-1;j>0;j--){const m=R()*(j+1)|0;[all[j],all[m]]=[all[m],all[j]]}
+    box.innerHTML='<div><i></i><img alt=""></div><div><i></i><img alt=""></div>';layers=[...box.children];list=all;ui()
+  }catch(e){}})();
+  function ui(){const v=mode==='party'&&list.length>0;box.hidden=!v||halt;document.body.classList.toggle('fotos',v&&!halt);$('stop').hidden=!v;$('stop').textContent=halt?'Seguir fotos':'Detener fotos'}
+  async function step(){if(busy)return;busy=true;const n=layers[1-cur],u=list[i++%list.length],im=n.querySelector('img');im.src=u;n.querySelector('i').style.backgroundImage=`url(${u})`;try{await im.decode()}catch(e){}layers[cur].classList.remove('on');n.classList.add('on');cur=1-cur;busy=false}
+  $('stop').onclick=()=>{halt=!halt;ui()};
+  return {ui,tick(now){if(mode==='party'&&list.length&&!halt&&now>next){next=now+(calm?4000:1300);step()}}}
+})();
+
 /* ---------- función de dos minutos ---------- */
 let mode='',lastN=0,nextR=0,nextF=0,nextBig=0,lastSec=-1;
 const kinds=['peony','peony','glitter','ring','willow','peony','glitter'];
@@ -224,7 +261,7 @@ function show(p,now){
   if(now>nextBig){rocket(pick(['2027','heart','heart','2027']),W*rnd(.35,.65),H*.24,1);nextBig=now+rnd(7000,10000)}
 }
 function setMode(m){mode=m;$('wait').hidden=m==='party'||m==='ten';$('ten').hidden=m!=='ten';$('party').hidden=m!=='party';$('tz').hidden=m!=='wait';if(m==='wait')requestAnimationFrame(place);
-  if(m==='party'){nextBig=performance.now()+2600;nextR=nextF=0;labels()}}
+  album.ui();if(m==='party'){nextBig=performance.now()+2600;nextR=nextF=0;labels()}}
 function labels(){const s=sfx.isOn();$('snd').textContent=s?'Silenciar':mode==='party'?'Toca para oír la fiesta':'Activar música y sonido';$('snd').classList.toggle('main',!s);$('snd').setAttribute('aria-pressed',s);$('try').textContent=trial?'Volver a la cuenta':'Ver ensayo';$('try').hidden=!trial&&Date.now()>=real}
 function drawFuse(rem,t,dt){
   const f=Math.max(0,Math.min(1,rem/1728e5)),X=u=>fuse.x+u*fuse.w,Y=u=>fuse.y+Math.sin(u*15)*5-34*Math.exp(-u*38);
@@ -250,7 +287,7 @@ function frame(now){
   c.clearRect(0,0,W,H);
   if(m==='wait'){const s=Math.floor(rem/1000);put($('h'),Math.floor(s/3600),2);put($('m'),Math.floor(s/60)%60,2);put($('s'),s%60,2);put($('ms'),Math.floor(rem%1000),3);$('lamp').classList.toggle('on',rem%1000>500);if(s!==lastSec){lastSec=s;sfx.blip()}drawFuse(rem,t,dt)}
   else if(m==='ten'){const n=Math.ceil(rem/1000);if(n!==lastSec){lastSec=n;put($('ten').firstChild,n,1);sfx.tick(n);sfx.say(String(n),1.3);fountain(W/2,H*.8,calm?6:50,H*.8)}}
-  else show(-rem/1000,now);
+  else{show(-rem/1000,now);album.tick(now)}
   if(m==='party')lastSec=-1;
   c.globalCompositeOperation='lighter';
   glows=glows.filter(g=>(g.t+=dt)<.7);for(const g of glows){const a=(1-g.t/.7)*.28,q=c.createRadialGradient(g.x,g.y,0,g.x,g.y,g.r);q.addColorStop(0,g.col);q.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a;c.fillStyle=q;c.fillRect(g.x-g.r,g.y-g.r,g.r*2,g.r*2)}
@@ -273,6 +310,14 @@ function awake(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sfx.wake();if(sfx.isOn())awake()}});
 addEventListener('pointerdown',()=>sfx.wake());
 try{speechSynthesis.getVoices()}catch(e){}
+/* ---------- Chromecast ---------- */
+const TV=/[?&]tv/.test(location.search)||!!navigator.presentation?.receiver;
+if(TV){document.body.classList.add('tv');sfx.set(true).then(labels)}
+const castMsg=t=>{$('castmsg').textContent=t;$('castmsg').hidden=!t};
+const manual=/Android/i.test(navigator.userAgent)?'En el celular: abre la app Google Home, elige tu Chromecast y toca Transmitir mi pantalla. Luego regresa aquí.':/iPhone|iPad/i.test(navigator.userAgent)?'Desde iPhone no se puede mandar al Chromecast. Abre este enlace en Chrome en una computadora.':'En Chrome: menú de tres puntos, Guardar y compartir, Transmitir. Elige tu tele y la fuente Transmitir pestaña.';
+let show2;
+$('cast').onclick=async()=>{castMsg('');if(!('PresentationRequest' in window)){castMsg(manual);return}
+  try{const q=new PresentationRequest([location.origin+location.pathname+'?tv=1'+location.hash]);show2=await q.start();castMsg('Se ve en la tele. Silencia esta pantalla para que no suene doble.')}catch(e){if(e.name!=='AbortError'&&e.name!=='NotAllowedError')castMsg(manual)}};
 labels();
 }
 </script>
