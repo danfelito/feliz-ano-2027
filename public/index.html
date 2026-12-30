@@ -265,7 +265,7 @@ function show(p,now){
   if(now>nextF&&!calm){for(const x of [.04,.96])fountain(W*x,H*.86,grand?9:4,H*(grand?.95:.6));if(grand)for(const x of [.27,.73])fountain(W*x,H*.86,4,H*.6);nextF=now+45}
   if(now>nextBig){rocket(pick(['2027','heart','heart','2027']),W*rnd(.35,.65),H*.24,1);nextBig=now+rnd(7000,10000)}
 }
-function setMode(m){mode=m;$('wait').hidden=m==='party'||m==='ten';$('ten').hidden=m!=='ten';$('party').hidden=m!=='party';$('tz').hidden=m!=='wait';if(m==='wait')requestAnimationFrame(place);
+function setMode(m){mode=m;$('wait').hidden=m==='party'||m==='ten';$('ten').hidden=m!=='ten';$('party').hidden=m!=='party';$('tz').hidden=m!=='wait';if(m==='wait'){requestAnimationFrame(place);if(performance.now()>500)labels()}
   album.ui();if(m==='party'){nextBig=performance.now()+2600;nextR=nextF=0;labels()}}
 function labels(){const s=sfx.isOn();$('snd').textContent=s?'Silenciar':mode==='party'?'Toca para oír la fiesta':'Activar música y sonido';$('snd').classList.toggle('main',!s);$('snd').setAttribute('aria-pressed',s);$('try').textContent=trial?'Volver a la cuenta':'Ver ensayo';$('try').hidden=!trial&&Date.now()>=real}
 function drawFuse(rem,t,dt){
