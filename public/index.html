@@ -86,7 +86,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 #yt{padding-top:12px;text-align:center}#yt iframe{display:block;margin:auto;width:min(356px,100%);height:200px;border:2px solid #c98f1e;border-radius:10px}
 @media(min-width:1200px){#yt{position:fixed;right:14px;bottom:14px;width:206px}}
 #album{position:fixed;inset:0;background:var(--deep);overflow:hidden}
-#album div{position:absolute;inset:0;opacity:0;transition:opacity .22s}
+#album div{position:absolute;inset:0;opacity:0;transition:opacity .12s}
 #album div.on{opacity:1}
 #album i{position:absolute;inset:-30px;background:center/cover;filter:blur(22px) brightness(.5)}
 #album img,#album video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -95,6 +95,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 .fotos #party p,.fotos #stars{display:none}
 @media(min-width:641px){.fotos #party h1,.fotos .y{display:inline-block;vertical-align:middle}}
 @media(max-width:640px){.fotos #album img,.fotos #album video{height:78%;top:9%}}
+@media(max-width:1199px){.fotos #yt{position:fixed;right:10px;bottom:10px;width:150px;padding:0}.fotos #yt iframe{width:150px;height:84px}}
 .tv nav,.tv small,.tv #ythint{display:none}.tv #yt{position:fixed;right:14px;bottom:14px;width:206px}
 #snd{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top,0px));right:12px}
 #enter{position:fixed;inset:0;z-index:8;width:100%;border:0;border-radius:0;background:#01161bd9;color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:400}
@@ -242,10 +243,11 @@ const music=(()=>{
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{dead=true;$('yt').hidden=true;$('ytlink').hidden=false};document.head.append(s);
   return {
     state:()=>playing||dead||(asked&&Date.now()-asked>7000)?'on':ok?'wait':'load',
-    tap(){if(ok&&sfx.isOn()&&mode==='wait'){p.playVideo();asked=Date.now()}},
-    scene(m,t){if(!ok)return;const u=t%LOOP,go=sfx.isOn()&&(m==='wait'||(m==='party'&&t>14)),v=m==='wait'?70:u<14||u>107?25:55;
+    tap(){if(ok&&sfx.isOn()){p.playVideo();asked=Date.now()}},
+    scene(m,t){if(!ok)return;const u=t%LOOP,go=sfx.isOn(),v=m==='wait'?70:m==='ten'?40:u<12?50:65;
       if(go!==want){if(go){p.playVideo();asked=Date.now()}else if(want!==null)p.pauseVideo();want=go}
       if(go&&v!==vol){vol=v;p.setVolume(v)}
+      if(go&&!playing&&!dead&&m!=='wait'&&Date.now()-asked>1500){p.playVideo();asked=Date.now()}
       if(go&&!playing&&Date.now()-asked>4000){$('ythint').hidden=false;labels()}}
   }
 })();
@@ -262,18 +264,18 @@ const album=(()=>{
     const d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
     const n=new DataView(d.buffer).getUint32(0),L=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n;
     const all=L.map(([s,g,v])=>{const u=URL.createObjectURL(new Blob([d.slice(o,o+s)],{type:v?'video/mp4':'image/jpeg'}));o+=s;return {u,g,v}});
-    box.innerHTML='<div><i></i><img alt=""><video muted playsinline hidden></video></div>'.repeat(2);layers=[...box.children];list=all;state='ok';ui()
+    box.innerHTML='<div><i></i><img alt=""></div>'.repeat(2);layers=[...box.children];list=all;state='ok';ui();prep()
   }catch(e){state='fail'}})().then(()=>{if(state==='load')state='fail'});
   /* mezcla nueva en cada vuelta, sin juntar fotos del mismo momento o viaje */
   let bag=[],seen=[];
   function draw(){if(!bag.length)bag=[...list];const far=bag.filter(p=>!seen.some(s=>s.g===p.g)),p=pick(far.length?far:bag);bag.splice(bag.indexOf(p),1);seen=[...seen,p].slice(-3);return p}
   function ui(){const v=mode==='party'&&list.length>0;box.hidden=!v||halt;document.body.classList.toggle('fotos',v&&!halt);$('stop').hidden=!v;$('stop').textContent=halt?'Seguir fotos':'Detener fotos'}
-  async function step(){if(busy)return;busy=true;const n=layers[1-cur],p=draw(),im=n.querySelector('img'),vd=n.querySelector('video');im.hidden=!!p.v;vd.hidden=!p.v;
-    if(p.v){n.querySelector('i').style.backgroundImage='none';vd.muted=true;vd.src=p.u;try{await vd.play();next=performance.now()+Math.min(7000,(vd.duration||6)*1000-200)}catch(e){next=0}}
-    else{im.src=p.u;n.querySelector('i').style.backgroundImage=`url(${p.u})`;try{await Promise.race([im.decode(),new Promise(s=>setTimeout(s,1200))])}catch(e){}}
-    layers[cur].classList.remove('on');n.classList.add('on');cur=1-cur;busy=false}
+  /* la foto que sigue se decodifica en la capa oculta, así el cambio es instantáneo */
+  let set=false;
+  async function prep(){if(busy||set||!list.length)return;busy=true;const n=layers[1-cur],p=draw(),im=n.querySelector('img');im.src=p.u;n.querySelector('i').style.backgroundImage=`url(${p.u})`;try{await Promise.race([im.decode(),new Promise(s=>setTimeout(s,1200))])}catch(e){}set=true;busy=false}
+  function step(){layers[cur].classList.remove('on');cur=1-cur;layers[cur].classList.add('on');set=false;setTimeout(prep,150)}
   $('stop').onclick=()=>{halt=!halt;ui()};
-  return {ui,done,state:()=>state,tick(now){if(mode==='party'&&list.length&&!halt&&now>next){next=now+(calm?4000:1300);step()}}}
+  return {ui,done,state:()=>state,tick(now){if(!list.length)return;if(!set)prep();else if(mode==='party'&&!halt&&now>next){next=now+(calm?4000:550);step()}}}
 })();
 
 /* ---------- función de dos minutos ---------- */
@@ -361,6 +363,8 @@ $('tvcopy').onclick=async()=>{let k='';try{k=localStorage.getItem('k')||''}catch
 /* precarga: al primer toque todo está listo. Si el navegador deja sonar sin toque, arranca solo */
 sfx.prep();if(!TV){$('enter').hidden=false;sfx.canStart().then(y=>{if(y&&!sfx.isOn())sound(true)})}
 photosNote();album.done.then(photosNote);
+const VER='5';async function fresh(){try{if(trial||busyTry||(mode&&mode!=='wait')||real-Date.now()<3e5)return;const v=(await (await fetch('/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v!==VER&&sessionStorage.getItem('v')!==v){sessionStorage.setItem('v',v);location.replace(location.pathname+'?v='+v+location.hash)}}catch(e){}}
+fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 labels();
 }
 </script>

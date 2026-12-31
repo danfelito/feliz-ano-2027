@@ -581,14 +581,14 @@ var _a, _b;
     return {
       state: () => playing || dead || asked && Date.now() - asked > 7e3 ? "on" : ok ? "wait" : "load",
       tap() {
-        if (ok && sfx.isOn() && mode === "wait") {
+        if (ok && sfx.isOn()) {
           p.playVideo();
           asked = Date.now();
         }
       },
       scene(m, t) {
         if (!ok) return;
-        const u = t % LOOP, go = sfx.isOn() && (m === "wait" || m === "party" && t > 14), v = m === "wait" ? 70 : u < 14 || u > 107 ? 25 : 55;
+        const u = t % LOOP, go = sfx.isOn(), v = m === "wait" ? 70 : m === "ten" ? 40 : u < 12 ? 50 : 65;
         if (go !== want) {
           if (go) {
             p.playVideo();
@@ -599,6 +599,10 @@ var _a, _b;
         if (go && v !== vol) {
           vol = v;
           p.setVolume(v);
+        }
+        if (go && !playing && !dead && m !== "wait" && Date.now() - asked > 1500) {
+          p.playVideo();
+          asked = Date.now();
         }
         if (go && !playing && Date.now() - asked > 4e3) {
           $("ythint").hidden = false;
@@ -636,11 +640,12 @@ var _a, _b;
           o += s;
           return { u, g, v };
         });
-        box.innerHTML = '<div><i></i><img alt=""><video muted playsinline hidden></video></div>'.repeat(2);
+        box.innerHTML = '<div><i></i><img alt=""></div>'.repeat(2);
         layers = [...box.children];
         list = all;
         state = "ok";
         ui();
+        prep();
       } catch (e) {
         state = "fail";
       }
@@ -662,42 +667,36 @@ var _a, _b;
       $("stop").hidden = !v;
       $("stop").textContent = halt ? "Seguir fotos" : "Detener fotos";
     }
-    async function step() {
-      if (busy) return;
+    let set = false;
+    async function prep() {
+      if (busy || set || !list.length) return;
       busy = true;
-      const n = layers[1 - cur], p = draw(), im = n.querySelector("img"), vd = n.querySelector("video");
-      im.hidden = !!p.v;
-      vd.hidden = !p.v;
-      if (p.v) {
-        n.querySelector("i").style.backgroundImage = "none";
-        vd.muted = true;
-        vd.src = p.u;
-        try {
-          await vd.play();
-          next = performance.now() + Math.min(7e3, (vd.duration || 6) * 1e3 - 200);
-        } catch (e) {
-          next = 0;
-        }
-      } else {
-        im.src = p.u;
-        n.querySelector("i").style.backgroundImage = "url(".concat(p.u, ")");
-        try {
-          await Promise.race([im.decode(), new Promise((s) => setTimeout(s, 1200))]);
-        } catch (e) {
-        }
+      const n = layers[1 - cur], p = draw(), im = n.querySelector("img");
+      im.src = p.u;
+      n.querySelector("i").style.backgroundImage = "url(".concat(p.u, ")");
+      try {
+        await Promise.race([im.decode(), new Promise((s) => setTimeout(s, 1200))]);
+      } catch (e) {
       }
-      layers[cur].classList.remove("on");
-      n.classList.add("on");
-      cur = 1 - cur;
+      set = true;
       busy = false;
+    }
+    function step() {
+      layers[cur].classList.remove("on");
+      cur = 1 - cur;
+      layers[cur].classList.add("on");
+      set = false;
+      setTimeout(prep, 150);
     }
     $("stop").onclick = () => {
       halt = !halt;
       ui();
     };
     return { ui, done, state: () => state, tick(now) {
-      if (mode === "party" && list.length && !halt && now > next) {
-        next = now + (calm ? 4e3 : 1300);
+      if (!list.length) return;
+      if (!set) prep();
+      else if (mode === "party" && !halt && now > next) {
+        next = now + (calm ? 4e3 : 550);
         step();
       }
     } };
@@ -830,5 +829,21 @@ var _a, _b;
   }
   photosNote2();
   album.done.then(photosNote2);
+  const VER = "5";
+  async function fresh() {
+    try {
+      if (trial || busyTry || mode && mode !== "wait" || real - Date.now() < 3e5) return;
+      const v = (await (await fetch("/version.txt?" + Date.now(), { cache: "no-store" })).text()).trim();
+      if (/^\d+$/.test(v) && v !== VER && sessionStorage.getItem("v") !== v) {
+        sessionStorage.setItem("v", v);
+        location.replace(location.pathname + "?v=" + v + location.hash);
+      }
+    } catch (e) {
+    }
+  }
+  fresh();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) fresh();
+  });
   labels2();
 }
