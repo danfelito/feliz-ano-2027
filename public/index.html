@@ -104,7 +104,7 @@ dialog{border:2px solid #f3cf68;border-radius:16px;background:var(--deep);color:
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:24px}dialog h3{margin:14px 0 2px;font-size:17px;color:#f7d774}dialog ol,dialog p{margin:4px 0 14px;padding-left:1.2em}dialog p{padding:0}dialog button{margin:4px 6px 4px 0}
 @media(max-width:760px){main{padding-top:66px}}
 .tv #snd,.tv #enter{display:none}
-nav,main small{transition:opacity .5s}.fotos.quiet nav,.fotos.quiet small{opacity:0;pointer-events:none}.quiet nav:focus-within{opacity:1}
+nav,main small{transition:opacity .5s}.fotos.quiet nav,.fotos.quiet small{opacity:0;pointer-events:none}.fotos.quiet nav:has(:focus-visible){opacity:1}
 #note{flex-basis:100%;text-align:center;margin:0;text-shadow:0 0 6px var(--deep),0 0 3px var(--deep)}
 nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding-top:14px;margin-top:auto}
 </style>
