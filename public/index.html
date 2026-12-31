@@ -55,7 +55,7 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 <button id="enter" hidden><b>Toca para empezar</b><span>La música y los sonidos arrancan con tu primer toque</span></button>
 <dialog id="tvbox" aria-label="Proyectar en la tele">
   <h2>Proyectar en la tele</h2>
-  <div id="tvsteps"></div>
+  <h3>Gratis en cualquier tele con navegador</h3><ol id="tvweb"><li>Abre el navegador de internet de la tele (Samsung, LG y otras lo traen).</li><li>Escribe <b>feliz-ano-2027.onrender.com/tv</b></li><li>Escribe el código familiar: <b id="tvcode">…</b></li></ol><div id="tvsteps"></div>
   <button id="tvgo" class="main" hidden>Buscar mi Chromecast</button>
   <button id="tvcopy">Copiar enlace para otro equipo</button>
   <button id="tvclose">Cerrar</button>
@@ -351,11 +351,11 @@ if(TV){document.body.classList.add('tv');sfx.prep();sfx.set(true).then(labels)}
 const dev=/Android/i.test(navigator.userAgent)?'a':/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)?'i':'c';
 const steps={
 a:['Desde Android','<ol><li>Conecta el celular a la misma red wifi que la tele.</li><li>Abre la app Google Home y toca <b>Favoritos</b> o <b>Dispositivos</b>.</li><li>Mantén presionada tu tele o Chromecast.</li><li>Toca <b>Transmitir</b> y luego <b>Transmitir mi pantalla</b>.</li><li>Regresa a esta página, gira el celular y toca <b>Pantalla completa</b>.</li></ol>'],
-i:['Desde iPhone','<p>El iPhone solo manda su pantalla a teles con <b>AirPlay</b> o Apple TV, no a un Chromecast.</p><ol><li>Conecta el iPhone a la misma red wifi que la tele.</li><li>Abre el Centro de control: desliza desde la esquina de arriba a la derecha.</li><li>Toca <b>Duplicar pantalla</b> (dos rectángulos) y elige tu tele.</li><li>Regresa a esta página y gira el teléfono.</li></ol><p>Si tu tele usa Chromecast, manda este enlace a una computadora con Chrome o a un Android y proyecta desde ahí.</p>'],
+i:['Desde iPhone','<p>Es gratis y ya viene en el iPhone, sin apps ni suscripción. Tu tele debe tener <b>AirPlay</b> o un Apple TV.</p><ol><li>Conecta el iPhone a la misma red wifi que la tele.</li><li>Abre el Centro de control: desliza desde la esquina de arriba a la derecha.</li><li>Toca <b>Duplicar pantalla</b> (dos rectángulos) y elige tu tele.</li><li>Regresa a esta página y gira el teléfono.</li></ol><p>Si te pide pagar, es otra app: ciérrala. No la necesitas.</p>'],
 c:['Desde la computadora','<ol><li>Usa Google Chrome, en la misma red wifi que la tele.</li><li>Toca <b>Buscar mi Chromecast</b> y elige tu tele.</li><li>Si no aparece: menú de tres puntos, <b>Guardar y compartir</b>, <b>Transmitir</b>, y elige transmitir la pestaña.</li></ol>']};
 $('tvsteps').innerHTML=[dev,...'aic'.replace(dev,'')].map((k,i)=>i?`<details><summary>${steps[k][0]}</summary>${steps[k][1]}</details>`:`<h3>${steps[k][0]}</h3>${steps[k][1]}`).join('');
 let show2;$('tvgo').hidden=!(dev==='c'&&'PresentationRequest' in window);
-$('cast').onclick=()=>$('tvbox').showModal();$('tvclose').onclick=()=>$('tvbox').close();
+$('cast').onclick=async()=>{$('tvbox').showModal();$('tvbox').scrollTop=0;try{const by=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),k=localStorage.getItem('k'),j=await (await fetch('tv.json')).json(),key=await crypto.subtle.importKey('raw',by(k.replace(/-/g,'+').replace(/_/g,'/')),'AES-GCM',false,['decrypt']);$('tvcode').textContent=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:by(j.j)},key,by(j.c)))}catch(e){$('tvcode').textContent='abre el enlace familiar completo para verlo'}};$('tvclose').onclick=()=>$('tvbox').close();
 $('tvgo').onclick=async()=>{try{const k=localStorage.getItem('k'),q=new PresentationRequest([location.origin+location.pathname+'?tv=1'+(k?'#k='+k:'')]);show2=await q.start();$('tvbox').close();if(sfx.isOn())sound(false);note('Ya se ve en la tele. Silencié esta pantalla para que no suene doble.')}catch(e){if(e.name!=='AbortError'&&e.name!=='NotAllowedError')$('tvgo').textContent='No encontré la tele. Sigue el paso 3'}};
 $('tvcopy').onclick=async()=>{let k='';try{k=localStorage.getItem('k')||''}catch(e){}const u=location.origin+location.pathname+(k?'#k='+k:'');try{await navigator.clipboard.writeText(u);$('tvcopy').textContent='Enlace copiado'}catch(e){$('tvcopy').textContent=u}};
 /* precarga: al primer toque todo está listo. Si el navegador deja sonar sin toque, arranca solo */

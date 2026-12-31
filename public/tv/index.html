@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><base href="/">
+<title>Cuenta regresiva 2027</title>
+<meta name="claude:search" content="Cuenta regresiva de Año Nuevo 2027 en pantalla completa, con un contador electrónico rojo de bomba (horas, minutos, segundos y milésimas), letras doradas y música de diciembre desde YouTube. Al llegar a cero explota en fuegos artificiales, pólvora, alarmas, campanas y gritos en un espectáculo de dos minutos que se repite. New Year countdown, reloj de fin de año, fireworks show.">
+<meta name="description" content="Cuenta regresiva al Año Nuevo 2027 para toda la familia">
+<meta property="og:type" content="website"><meta property="og:title" content="¡Feliz Año Nuevo 2027! Cuenta regresiva">
+<meta property="og:description" content="Entra, activa el sonido y espera las 12 con nosotros">
+<meta property="og:url" content="https://feliz-ano-2027.onrender.com/"><meta property="og:image" content="https://feliz-ano-2027.onrender.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="robots" content="noindex,noimageindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400&family=Great+Vibes&family=Outfit:wght@400;600&display=swap">
+<style>:root {
+  --night:#032b33;
+  --deep:#01161b;
+  --cream:#fff4dc;
+  --led:#ff2a1c;
+  --mist:#a9d6d3;
+  --gold:linear-gradient(
+      178deg,#fffbe0 12%,#f7d774 34%,#c98f1e 52%,#ffe9a0 64%,#b87a12 88%);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  color-scheme: dark;
+  margin: 0;
+  background: var(--night);
+  color: var(--cream);
+  font:
+    16px/1.5 Outfit,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+}
+canvas {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+h1,
+.y {
+  font-weight: 400;
+  margin: 0;
+  background: var(--gold);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 1px #3b2400) drop-shadow(0 0 14px #01161b);
+}
+h1 {
+  font-family: "Great Vibes", cursive;
+  line-height: 1.25;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select {
+  font:
+    600 16px Outfit,
+    system-ui,
+    sans-serif;
+  min-height: 46px;
+  border-radius: 23px;
+  border: 2px solid var(--cream);
+  background: var(--deep);
+  color: var(--cream);
+  padding: 0 18px;
+  cursor: pointer;
+}
+button.main {
+  background: #f3cf68;
+  border-color: #f3cf68;
+  color: #2a1a00;
+}
+:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 3px;
+}
+</style>
+</head>
+<body>
+<style>
+#gate{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:#01161b;color:#fff4dc;text-align:center;padding-top:12vh;font-size:26px}
+#gate h1{font-size:72px;filter:none;color:#f7d774;background:none;-webkit-background-clip:border-box}
+#gate input{font:600 40px Outfit,sans-serif;letter-spacing:6px;text-align:center;width:420px;padding:12px;border-radius:14px;border:3px solid #f3cf68;background:#fff4dc;color:#1a1200}
+#gate button{font-size:30px;height:72px;border-radius:36px;padding:0 40px;margin:24px;background:#f3cf68;color:#2a1a00}
+#cast,#full,#enter{display:none!important}
+#wait h1{font-size:5.4vw}.n svg{max-height:26vh}#party h1,.y{font-size:9vw}.fotos #party h1,.fotos .y{font-size:6.4vw}#ten svg{height:58vh}
+#clock,#bomb{padding:1.6vw}#bomb{width:80vw;margin:4vh auto 0}
+</style>
+<div id="gate"><h1>Cuenta regresiva 2027</h1><p id="gmsg">Escribe el código familiar</p><form id="gform"><input id="gcode" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Código familiar"><br><button>Empezar</button></form></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="album" aria-hidden="true" hidden></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<style>main {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(18px, 4vh, 48px) 16px 18px;
+  overflow: auto;
+}
+#wait,
+#party {
+  margin: auto 0;
+  width: min(1240px, 100%);
+  text-align: center;
+}
+#wait {
+  position: relative;
+  z-index: 0;
+}
+#wait h1 {
+  font-size: clamp(40px, min(7.4vw, 13vh), 92px);
+  padding: 0 .2em;
+  text-wrap: balance;
+}
+#bomb {
+  position: relative;
+  margin: clamp(20px, 4vh, 40px) auto 0;
+  width: min(980px, 100%);
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      #3a4043,
+      #1b1f21 30%,
+      #121516);
+  border: 2px solid #565d60;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .6), inset 0 1px 0 #8a9396;
+}
+#bomb::before,
+#bomb::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  right: 4%;
+  height: 44px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #7d0f0f 0,
+      #7d0f0f 6px,
+      #d62a22 14px,
+      #d62a22 26px,
+      #a01713 40px,
+      #5d0808 46px,
+      #5d0808 48px);
+}
+#bomb::before {
+  top: -20px;
+}
+#bomb::after {
+  bottom: -20px;
+}
+#clock {
+  display: grid;
+  grid-template-columns: 2fr 2fr 2fr 3fr;
+  gap: clamp(8px, 4vw, 54px);
+  padding: clamp(12px, 2vw, 24px);
+  border-radius: 8px;
+  background: #120302;
+  border: 3px solid #000;
+  box-shadow: inset 0 0 40px rgba(255, 42, 28, .133);
+}
+.n {
+  display: flex;
+  justify-content: center;
+  gap: 5%;
+}
+.n svg {
+  display: block;
+  flex: 1;
+  max-height: 26vh;
+  overflow: visible;
+}
+.n path {
+  fill: rgba(255, 42, 28, .08);
+}
+.n path.on {
+  fill: var(--led);
+  stroke: rgba(255, 42, 28, .333);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+#clock span {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(14px, 1.5vw, 18px);
+  color: #ff9d8f;
+}
+#lamp {
+  position: absolute;
+  top: -9px;
+  right: 9%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4a0905;
+  border: 2px solid #000;
+}
+#lamp.on {
+  background: #ff4a36;
+  box-shadow: 0 0 18px 6px rgba(255, 42, 28, .6);
+}
+#fuse {
+  height: 74px;
+  width: min(860px, 100%);
+  margin: 0 auto;
+}
+#wait p {
+  margin: 0;
+  color: var(--cream);
+  text-shadow: 0 0 6px var(--deep), 0 0 3px var(--deep);
+}
+@media (max-width: 640px) {
+  #clock {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 26px;
+  }
+  .n svg {
+    height: 12.5vh;
+  }
+  #wait h1 {
+    line-height: 1.05;
+  }
+  #bomb {
+    margin-top: 24px;
+  }
+  #clock span {
+    margin-top: 4px;
+  }
+}
+#ten {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#ten div {
+  display: flex;
+  gap: 4vmin;
+}
+#ten svg {
+  flex: none;
+  height: min(60vh, 120vw);
+  max-height: none;
+  width: auto;
+}
+</style>
+<button id="snd" class="main" aria-pressed="false">Activar música</button>
+<button id="enter" hidden><b>Toca para empezar</b><span>La música y los sonidos arrancan con tu primer toque</span></button>
+<dialog id="tvbox" aria-label="Proyectar en la tele">
+  <h2>Proyectar en la tele</h2>
+  <h3>Gratis en cualquier tele con navegador</h3><ol id="tvweb"><li>Abre el navegador de internet de la tele (Samsung, LG y otras lo traen).</li><li>Escribe <b>feliz-ano-2027.onrender.com/tv</b></li><li>Escribe el código familiar: <b id="tvcode">…</b></li></ol><div id="tvsteps"></div>
+  <button id="tvgo" class="main" hidden>Buscar mi Chromecast</button>
+  <button id="tvcopy">Copiar enlace para otro equipo</button>
+  <button id="tvclose">Cerrar</button>
+</dialog>
+<main>
+  <section id="wait">
+    <h1>Adiós 2026, ya viene el 2027</h1>
+    <div id="bomb"><i id="lamp"></i><div id="clock" role="timer" aria-label="Tiempo que falta para el Año Nuevo">
+      <div><div class="n" id="h"></div><span>horas</span></div>
+      <div><div class="n" id="m"></div><span>minutos</span></div>
+      <div><div class="n" id="s"></div><span>segundos</span></div>
+      <div><div class="n" id="ms"></div><span>milésimas</span></div>
+    </div></div>
+    <div id="fuse"></div>
+    <p id="when"></p>
+  </section>
+  <div id="ten" hidden><div class="n"></div></div>
+<style>#party h1 {
+  font-size: clamp(64px, min(13vw, 26vh), 190px);
+  line-height: 1.15;
+  padding: 0 .15em;
+}
+.y {
+  font-family:
+    "Cinzel Decorative",
+    "Cinzel",
+    serif;
+  font-size: clamp(84px, min(21vw, 36vh), 300px);
+  line-height: 1.05;
+  animation: beat 2.4s ease-in-out infinite;
+}
+.star {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  background:
+    radial-gradient(#fff, rgba(255, 255, 255, 0) 12%),
+    conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0) 2%,
+      rgba(255, 255, 255, 0)),
+    linear-gradient(
+      rgba(0, 0, 0, 0) 48%,
+      #fff8dc 49%,
+      #fff8dc 51%,
+      rgba(0, 0, 0, 0) 52%),
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0) 48%,
+      #fff8dc 49%,
+      #fff8dc 51%,
+      rgba(0, 0, 0, 0) 52%);
+  -webkit-mask: radial-gradient(#000 5%, #0000 70%);
+  mask: radial-gradient(#000 5%, #0000 70%);
+  animation: tw 2.6s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes tw {
+  0%, 60%, 100% {
+    opacity: 0;
+    transform: scale(.2);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.2) rotate(20deg);
+  }
+}
+#party {
+  position: relative;
+}
+@media (max-width: 640px) {
+  #party h1 {
+    font-size: min(21vw, 15vh);
+  }
+  .y {
+    font-size: min(28vw, 20vh);
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.03);
+  }
+}
+#party p {
+  font-size: clamp(17px, 2.2vw, 26px);
+  margin: 10px auto 0;
+  text-shadow: 0 0 8px var(--deep), 0 0 3px var(--deep);
+}
+#ytlink {
+  font-weight: 600;
+  min-height: 46px;
+  line-height: 42px;
+  border-radius: 23px;
+  border: 2px solid #f3cf68;
+  background: var(--deep);
+  color: #f3cf68;
+  padding: 0 18px;
+  text-decoration: none;
+}
+#yt {
+  padding-top: 12px;
+  text-align: center;
+}
+#yt iframe {
+  display: block;
+  margin: auto;
+  width: min(356px, 100%);
+  height: 200px;
+  border: 2px solid #c98f1e;
+  border-radius: 10px;
+}
+@media (min-width: 1200px) {
+  #yt {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    width: 206px;
+  }
+}
+#album {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--deep);
+  overflow: hidden;
+}
+#album div {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity .22s;
+}
+#album div.on {
+  opacity: 1;
+}
+#album i {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  bottom: -30px;
+  left: -30px;
+  background: center/cover;
+  filter: blur(22px) brightness(.5);
+}
+#album img,
+#album video {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.fotos #party {
+  margin: 0 auto auto;
+}
+.fotos #party h1 {
+  font-size: clamp(40px, min(8vw, 13vh), 110px);
+  line-height: 1.1;
+}
+.fotos .y {
+  font-size: clamp(40px, min(8vw, 13vh), 110px);
+}
+.fotos #party p,
+.fotos #stars {
+  display: none;
+}
+@media (min-width: 641px) {
+  .fotos #party h1,
+  .fotos .y {
+    display: inline-block;
+    vertical-align: middle;
+  }
+}
+@media (max-width: 640px) {
+  .fotos #album img,
+  .fotos #album video {
+    height: 78%;
+    top: 9%;
+  }
+}
+.tv nav,
+.tv small,
+.tv #ythint {
+  display: none;
+}
+.tv #yt {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 206px;
+}
+#snd {
+  position: fixed;
+  z-index: 6;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  right: 12px;
+}
+#enter {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: rgba(1, 22, 27, .85);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-weight: 400;
+}
+#enter b {
+  font: 400 clamp(52px, 13vw, 110px)/1.15 "Great Vibes", cursive;
+  color: #f7d774;
+}
+#enter span {
+  font-size: 18px;
+  max-width: 22em;
+}
+dialog {
+  border: 2px solid #f3cf68;
+  border-radius: 16px;
+  background: var(--deep);
+  color: var(--cream);
+  width: min(520px, calc(100% - 32px));
+  max-height: 86vh;
+  overflow: auto;
+  padding: 22px;
+}
+dialog::backdrop {
+  background: rgba(0, 0, 0, .667);
+}
+dialog h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+dialog h3 {
+  margin: 14px 0 2px;
+  font-size: 17px;
+  color: #f7d774;
+}
+dialog ol,
+dialog p {
+  margin: 4px 0 14px;
+  padding-left: 1.2em;
+}
+dialog p {
+  padding: 0;
+}
+dialog button {
+  margin: 4px 6px 4px 0;
+}
+@media (max-width: 760px) {
+  main {
+    padding-top: 66px;
+  }
+}
+.tv #snd,
+.tv #enter {
+  display: none;
+}
+nav,
+main small {
+  transition: opacity .5s;
+}
+.fotos.quiet nav,
+.fotos.quiet small {
+  opacity: 0;
+  pointer-events: none;
+}
+.fotos.quiet nav:has(:focus-visible) {
+  opacity: 1;
+}
+#note {
+  flex-basis: 100%;
+  text-align: center;
+  margin: 0;
+  text-shadow: 0 0 6px var(--deep), 0 0 3px var(--deep);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  padding-top: 14px;
+  margin-top: auto;
+}
+</style>
+  <section id="party" hidden>
+    <h1>¡Feliz Año Nuevo</h1>
+    <div class="y">2027!</div><div id="stars" aria-hidden="true"></div>
+    <p>Un abrazo enorme para toda la familia</p>
+  </section>
+  <nav>
+    <button id="try">Ver ensayo</button>
+    <button id="full">Pantalla completa</button>
+    <select id="tz" aria-label="Medianoche de qué lugar">
+      <option value="local">Medianoche de donde estoy</option>
+      <option value="mx">Medianoche del centro de México</option>
+      <option value="co">Medianoche de Colombia</option>
+    </select>
+    <button id="stop" hidden>Detener fotos</button>
+    <button id="cast">Proyectar en la tele</button>
+    <p id="note" role="status" hidden></p>
+    <a id="ytlink" href="https://www.youtube.com/watch?v=ofiePJYrj20" target="_blank" rel="noopener" hidden>Abrir música de diciembre</a>
+  </nav>
+  <div id="yt" hidden><div id="ytp"></div><span id="ythint" hidden>Toca ▶ en el video para que suene la música</span></div>
+  <small style="font-size:13px;color:var(--mist);text-align:center;padding-top:8px;text-shadow:0 0 4px #000">Efectos: Freesound y VCSL (CC0). Voces: Piper, corpus Sharvard (CC BY 3.0)</small>
+</main>
+<style>@media (prefers-reduced-motion: reduce) {
+  .y,
+  .star {
+    animation: none;
+  }
+}
+</style>
+
+<script>(function(){
+var $=function(i){return document.getElementById(i)},by=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
+var saved=null;try{saved=localStorage.getItem('k')}catch(e){}
+if(saved){$('gcode').style.display='none';$('gmsg').textContent='Todo listo. Presiona OK para empezar'}
+function go(k){try{localStorage.setItem('k',k)}catch(e){}location.hash='k='+k;$('gate').parentNode.removeChild($('gate'));var s=document.createElement('script');s.src='tv/app.js';document.body.appendChild(s)}
+$('gform').onsubmit=function(ev){ev.preventDefault();if(saved){go(saved);return}
+var code=$('gcode').value.toLowerCase().replace(/[^a-z]/g,'');$('gmsg').textContent='Revisando…';
+fetch('tv.json').then(function(r){return r.json()}).then(function(j){
+return crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:by(j.s),iterations:j.n},m,{name:'AES-GCM',length:128},false,['decrypt'])}).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:by(j.i)},key,by(j.k))})
+}).then(function(b){go(new TextDecoder().decode(b))}).catch(function(){$('gmsg').textContent='Ese código no coincide. Revísalo e intenta otra vez.'})};
+($('gcode').style.display==='none'?document.querySelector('#gform button'):$('gcode')).focus()
+})();</script>
+</body>
+</html>
