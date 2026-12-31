@@ -51,6 +51,15 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 @media(max-width:640px){#clock{grid-template-columns:1fr 1fr;gap:10px 26px}.n svg{height:12.5vh}#wait h1{line-height:1.05}#bomb{margin-top:24px}#clock span{margin-top:4px}}
 #ten{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}#ten div{display:flex;gap:4vmin}#ten svg{flex:none;height:min(60vh,120vw);max-height:none;width:auto}
 </style>
+<button id="snd" class="main" aria-pressed="false">Activar música</button>
+<button id="enter" hidden><b>Toca para empezar</b><span>La música y los sonidos arrancan con tu primer toque</span></button>
+<dialog id="tvbox" aria-label="Proyectar en la tele">
+  <h2>Proyectar en la tele</h2>
+  <div id="tvsteps"></div>
+  <button id="tvgo" class="main" hidden>Buscar mi Chromecast</button>
+  <button id="tvcopy">Copiar enlace para otro equipo</button>
+  <button id="tvclose">Cerrar</button>
+</dialog>
 <main>
   <section id="wait">
     <h1>Adiós 2026, ya viene el 2027</h1>
@@ -87,7 +96,16 @@ main{position:relative;height:100%;display:flex;flex-direction:column;align-item
 @media(min-width:641px){.fotos #party h1,.fotos .y{display:inline-block;vertical-align:middle}}
 @media(max-width:640px){.fotos #album img,.fotos #album video{height:78%;top:9%}}
 .tv nav,.tv small,.tv #ythint{display:none}.tv #yt{position:fixed;right:14px;bottom:14px;width:206px}
-#castmsg{flex-basis:100%;text-align:center;margin:0;text-shadow:0 0 6px var(--deep),0 0 3px var(--deep)}
+#snd{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top,0px));right:12px}
+#enter{position:fixed;inset:0;z-index:8;width:100%;border:0;border-radius:0;background:#01161bd9;color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:400}
+#enter b{font:400 clamp(52px,13vw,110px)/1.15 'Great Vibes',cursive;color:#f7d774}
+#enter span{font-size:18px;max-width:22em}
+dialog{border:2px solid #f3cf68;border-radius:16px;background:var(--deep);color:var(--cream);width:min(520px,calc(100% - 32px));max-height:86vh;overflow:auto;padding:22px}
+dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:24px}dialog h3{margin:14px 0 2px;font-size:17px;color:#f7d774}dialog ol,dialog p{margin:4px 0 14px;padding-left:1.2em}dialog p{padding:0}dialog button{margin:4px 6px 4px 0}
+@media(max-width:760px){main{padding-top:66px}}
+.tv #snd,.tv #enter{display:none}
+nav,main small{transition:opacity .5s}.fotos.quiet nav,.fotos.quiet small{opacity:0;pointer-events:none}.quiet nav:focus-within{opacity:1}
+#note{flex-basis:100%;text-align:center;margin:0;text-shadow:0 0 6px var(--deep),0 0 3px var(--deep)}
 nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;padding-top:14px;margin-top:auto}
 </style>
   <section id="party" hidden>
@@ -96,7 +114,6 @@ nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:cent
     <p>Un abrazo enorme para toda la familia</p>
   </section>
   <nav>
-    <button id="snd" class="main" aria-pressed="false">Activar música y sonido</button>
     <button id="try">Ver ensayo</button>
     <button id="full">Pantalla completa</button>
     <select id="tz" aria-label="Medianoche de qué lugar">
@@ -106,11 +123,11 @@ nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:cent
     </select>
     <button id="stop" hidden>Detener fotos</button>
     <button id="cast">Proyectar en la tele</button>
-    <p id="castmsg" role="status" hidden></p>
+    <p id="note" role="status" hidden></p>
     <a id="ytlink" href="https://www.youtube.com/watch?v=ofiePJYrj20" target="_blank" rel="noopener" hidden>Abrir música de diciembre</a>
   </nav>
   <div id="yt" hidden><div id="ytp"></div><span id="ythint" hidden>Toca ▶ en el video para que suene la música</span></div>
-  <small style="font-size:13px;color:var(--mist);text-align:center;padding-top:8px;text-shadow:0 0 4px #000">Efectos: Freesound y VCSL (CC0)</small>
+  <small style="font-size:13px;color:var(--mist);text-align:center;padding-top:8px;text-shadow:0 0 4px #000">Efectos: Freesound y VCSL (CC0). Voces: Piper, corpus Sharvard (CC BY 3.0)</small>
 </main>
 <style>@media (prefers-reduced-motion:reduce){.y,.star{animation:none}}</style>
 <script>
@@ -135,7 +152,7 @@ function put(el,v,n){const t=String(v).padStart(n,'0');while(el.children.length<
 const bg=$('bg'),fx=$('fx'),b=bg.getContext('2d'),c=fx.getContext('2d');
 let W=0,H=0,crowd=[],fuse={x:0,y:0,w:0},pts2027=[];
 function size(){
-  const d=Math.min(devicePixelRatio||1,1.75);W=innerWidth;H=innerHeight;
+  const d=Math.min(devicePixelRatio||1,innerWidth<700?1.5:1.75);W=innerWidth;H=innerHeight;
   for(const k of [bg,fx]){k.width=W*d;k.height=H*d}b.setTransform(d,0,0,d,0,0);c.setTransform(d,0,0,d,0,0);
   let g=b.createLinearGradient(0,0,0,H*.8);g.addColorStop(0,'#021d26');g.addColorStop(1,'#0d6a69');b.fillStyle=g;b.fillRect(0,0,W,H);
   let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -177,7 +194,7 @@ function fountain(x,y,n,up){for(let i=0;i<n;i++)spark(x,y,rnd(-.28,.28)*up,-rnd(
 /* ---------- sonido ----------
    Efectos: clips CC0 de Freesound (vía ESC-50) y VCSL. La música suena desde el reproductor oficial de YouTube. */
 const sfx=(()=>{
-  let A=null,out,noise,on=false,last=0,cur=null,siren=null;const B={},names=['fiesta','polvora1','polvora2','polvora3','polvora4','polvora5','sirena'];
+  let A=null,out,noise,on=false,last=0,cur=null,cd=null,woke=0;const wait={};const B={},names=['fiesta','polvora1','polvora2','polvora3','polvora4','polvora5','cuenta'];
   const live=()=>on&&A&&A.state==='running';
   const env=(p,t,a,v,d)=>{p.setValueAtTime(.0001,t);p.exponentialRampToValueAtTime(v,t+a);p.exponentialRampToValueAtTime(.0001,t+a+d)};
   function chain(pan){const g=A.createGain();if(A.createStereoPanner){const n=A.createStereoPanner();n.pan.value=Math.max(-1,Math.min(1,pan))*.75;g.connect(n);n.connect(out)}else g.connect(out);return g}
@@ -186,7 +203,7 @@ const sfx=(()=>{
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const lim=A.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.release.value=.2;out=A.createGain();out.gain.value=.9;out.connect(lim);lim.connect(A.destination);
     noise=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
-    names.forEach(load)
+    names.forEach(n=>wait[n]=load(n))
   }
   async function load(n){for(let k=0;k<4&&!B[n];k++)try{const q=await fetch('audio/'+n+'.mp3');if(!q.ok)throw 0;const a=await q.arrayBuffer();B[n]=await new Promise((s,f)=>A.decodeAudioData(a,s,f))}catch(e){await new Promise(s=>setTimeout(s,1500))}}
   function play(b,v,pan=0,rate=1){const s=A.createBufferSource(),g=chain(pan);s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);s.start();return {s,g}}
@@ -200,60 +217,63 @@ const sfx=(()=>{
       tone('sine',rnd(95,130),.7,.6*k,{to:32,pan})},
     whistle(pan){if(live())tone('sine',rnd(500,800),.9,.035,{to:rnd(1900,2900),a:.2,pan})},
     blip(){if(live())beep(0,.03,.05)},
-    tick(n){if(!live())return;const k=n>5?1:n>3?2:n>1?4:8;for(let i=0;i<k;i++)beep(i/k,.16,k>4?.05:.09);tone('sine',90,.35,.6,{to:40});
-      if(n<=5&&!siren&&B.sirena){siren=play(B.sirena,.0,0,1.15);siren.g.gain.linearRampToValueAtTime(.8,A.currentTime+4)}},
-    scene(m,p){ /* fiesta sincronizada con el reloj */
-      if(!live())return;const want=m==='party'?'fiesta':'',b=B[want],t=A.currentTime;
-      if(cur&&cur.n===want&&(want!=='fiesta'||Math.abs(((t-cur.t0-p)%LOOP+LOOP*1.5)%LOOP-LOOP/2)<1.2))return;
-      if(m!=='ten'&&siren){drop(siren,.3);siren=null}
-      if(cur){drop(cur,m==='ten'?1:.15);cur=null}
-      if(!b)return;const L=b.duration-.3,off=want==='fiesta'?p%LOOP:0;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=.1+(want==='fiesta'?LOOP:L);g.gain.value=want==='fiesta'?.95:.6;s.connect(g);g.connect(out);s.start(t,off);cur={s,g,n:want,t0:t-off}},
-    say(txt,rate=1.1){if(!live())return;try{const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));if(!v.length)return;const u=new SpeechSynthesisUtterance(txt);u.voice=v.find(x=>/MX|CO|US|419/.test(x.lang))||v[0];u.lang=u.voice.lang;u.rate=rate;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}},
-    async set(v){on=v;if(v){if(!A)init();try{await A.resume()}catch(e){}}else{A?.suspend();try{speechSynthesis.cancel()}catch(e){}}},
+    scene(m,p){ /* cuenta final y fiesta, sincronizadas con el reloj */
+      if(on&&A&&A.state!=='running'){const n=performance.now();if(n-woke>700){woke=n;A.resume().catch(()=>{})}return}
+      if(!live())return;const t=A.currentTime;
+      if(m==='wait'){drop(cd,.2);cd=null}
+      else if(m==='ten'){const at=10+p;if((!cd||Math.abs(t-cd.t0-at)>.35)&&B.cuenta){drop(cd,.05);const s=A.createBufferSource(),g=A.createGain();s.buffer=B.cuenta;s.connect(g);g.connect(out);s.start(t,Math.max(0,at)+.02);cd={s,g,t0:t-at}}}
+      const want=m==='party'?'fiesta':'',b=B[want];
+      if(cur&&cur.n===want&&Math.abs(((t-cur.t0-p)%LOOP+LOOP*1.5)%LOOP-LOOP/2)<1.2)return;
+      if(cur){drop(cur,.15);cur=null}
+      if(!b)return;const off=p%LOOP,s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;s.loopStart=.05;s.loopEnd=.05+LOOP;g.gain.value=.9;s.connect(g);g.connect(out);s.start(t,off);cur={s,g,n:want,t0:t-off}},
+    prep(){if(!A)init()},ready:()=>Promise.all([wait.cuenta,wait.fiesta]),canStart:async()=>{if(!A)return false;A.resume().catch(()=>{});await new Promise(s=>setTimeout(s,400));return A.state==='running'},
+    async set(v){on=v;if(v){if(!A)init();try{await A.resume()}catch(e){}}else A?.suspend()},
     isOn:()=>on,wake(){if(on&&A&&A.state!=='running')A.resume().catch(()=>{})}
   }
 })();
 
 /* ---------- música: mix de diciembre en el reproductor de YouTube ---------- */
 const music=(()=>{
-  const inClaude=/claude/.test(location.hostname);let p=null,ok=false,playing=false,want=null,vol=-1,asked=0;
-  if(inClaude){$('ytlink').hidden=false;return {scene(){},tap(){}}} /* los artefactos no permiten insertar YouTube */
+  const inClaude=/claude/.test(location.hostname);let p=null,ok=false,playing=false,want=null,vol=-1,asked=0,dead=false;
+  if(inClaude){$('ytlink').hidden=false;return {scene(){},tap(){},state:()=>'none'}} /* los artefactos no permiten insertar YouTube */
   $('yt').hidden=false;
   window.onYouTubeIframeAPIReady=()=>{p=new YT.Player('ytp',{videoId:'ofiePJYrj20',width:356,height:200,playerVars:{playsinline:1,rel:0,loop:1,playlist:'ofiePJYrj20'},events:{
-    onReady(){ok=true;want=null},onStateChange(e){playing=e.data===1;if(playing)$('ythint').hidden=true},onError(){$('yt').hidden=true;$('ytlink').hidden=false}}})};
-  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{$('yt').hidden=true;$('ytlink').hidden=false};document.head.append(s);
+    onReady(){ok=true;want=null},onStateChange(e){playing=e.data===1;if(playing)$('ythint').hidden=true;labels()},onError(){dead=true;$('yt').hidden=true;$('ytlink').hidden=false}}})};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{dead=true;$('yt').hidden=true;$('ytlink').hidden=false};document.head.append(s);
   return {
-    tap(){if(ok&&sfx.isOn()){p.playVideo();asked=Date.now()}},
+    state:()=>playing||dead||(asked&&Date.now()-asked>7000)?'on':ok?'wait':'load',
+    tap(){if(ok&&sfx.isOn()&&mode==='wait'){p.playVideo();asked=Date.now()}},
     scene(m,t){if(!ok)return;const u=t%LOOP,go=sfx.isOn()&&(m==='wait'||(m==='party'&&t>14)),v=m==='wait'?70:u<14||u>107?25:55;
       if(go!==want){if(go){p.playVideo();asked=Date.now()}else if(want!==null)p.pauseVideo();want=go}
       if(go&&v!==vol){vol=v;p.setVolume(v)}
-      if(go&&!playing&&Date.now()-asked>4000)$('ythint').hidden=false}
+      if(go&&!playing&&Date.now()-asked>4000){$('ythint').hidden=false;labels()}}
   }
 })();
 
 /* ---------- álbum familiar: familia.bin va cifrado (AES-GCM); la llave viaja en el enlace (#k=...) y no se guarda aquí ---------- */
 const album=(()=>{
+  let state='load';
   let list=[],next=0,layers=[],cur=0,halt=false,busy=false;const box=$('album');
-  (async()=>{try{
-    const k=(location.hash.match(/k=([\w-]+)/)||[])[1];if(!k)return;
+  const done=(async()=>{try{
+    let k=(location.hash.match(/k=([\w-]+)/)||[])[1];try{if(k)localStorage.setItem('k',k);else k=localStorage.getItem('k')}catch(e){}if(!k){state='nokey';return}
     const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const q=await fetch('familia.bin');if(!q.ok)return;const b=new Uint8Array(await q.arrayBuffer());
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     const d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
     const n=new DataView(d.buffer).getUint32(0),L=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n;
     const all=L.map(([s,g,v])=>{const u=URL.createObjectURL(new Blob([d.slice(o,o+s)],{type:v?'video/mp4':'image/jpeg'}));o+=s;return {u,g,v}});
-    box.innerHTML='<div><i></i><img alt=""><video muted playsinline hidden></video></div>'.repeat(2);layers=[...box.children];list=all;ui()
-  }catch(e){}})();
+    box.innerHTML='<div><i></i><img alt=""><video muted playsinline hidden></video></div>'.repeat(2);layers=[...box.children];list=all;state='ok';ui()
+  }catch(e){state='fail'}})().then(()=>{if(state==='load')state='fail'});
   /* mezcla nueva en cada vuelta, sin juntar fotos del mismo momento o viaje */
   let bag=[],seen=[];
   function draw(){if(!bag.length)bag=[...list];const far=bag.filter(p=>!seen.some(s=>s.g===p.g)),p=pick(far.length?far:bag);bag.splice(bag.indexOf(p),1);seen=[...seen,p].slice(-3);return p}
   function ui(){const v=mode==='party'&&list.length>0;box.hidden=!v||halt;document.body.classList.toggle('fotos',v&&!halt);$('stop').hidden=!v;$('stop').textContent=halt?'Seguir fotos':'Detener fotos'}
   async function step(){if(busy)return;busy=true;const n=layers[1-cur],p=draw(),im=n.querySelector('img'),vd=n.querySelector('video');im.hidden=!!p.v;vd.hidden=!p.v;
     if(p.v){n.querySelector('i').style.backgroundImage='none';vd.muted=true;vd.src=p.u;try{await vd.play();next=performance.now()+Math.min(7000,(vd.duration||6)*1000-200)}catch(e){next=0}}
-    else{im.src=p.u;n.querySelector('i').style.backgroundImage=`url(${p.u})`;try{await im.decode()}catch(e){}}
+    else{im.src=p.u;n.querySelector('i').style.backgroundImage=`url(${p.u})`;try{await Promise.race([im.decode(),new Promise(s=>setTimeout(s,1200))])}catch(e){}}
     layers[cur].classList.remove('on');n.classList.add('on');cur=1-cur;busy=false}
   $('stop').onclick=()=>{halt=!halt;ui()};
-  return {ui,tick(now){if(mode==='party'&&list.length&&!halt&&now>next){next=now+(calm?4000:1300);step()}}}
+  return {ui,done,state:()=>state,tick(now){if(mode==='party'&&list.length&&!halt&&now>next){next=now+(calm?4000:1300);step()}}}
 })();
 
 /* ---------- función de dos minutos ---------- */
@@ -267,7 +287,9 @@ function show(p,now){
 }
 function setMode(m){mode=m;$('wait').hidden=m==='party'||m==='ten';$('ten').hidden=m!=='ten';$('party').hidden=m!=='party';$('tz').hidden=m!=='wait';if(m==='wait'){requestAnimationFrame(place);if(performance.now()>500)labels()}
   album.ui();if(m==='party'){nextBig=performance.now()+2600;nextR=nextF=0;labels()}}
-function labels(){const s=sfx.isOn();$('snd').textContent=s?'Silenciar':mode==='party'?'Toca para oír la fiesta':'Activar música y sonido';$('snd').classList.toggle('main',!s);$('snd').setAttribute('aria-pressed',s);$('try').textContent=trial?'Volver a la cuenta':'Ver ensayo';$('try').hidden=!trial&&Date.now()>=real}
+function labels(){const s=sfx.isOn(),w=music.state();$('snd').textContent=!s?'Activar música':mode==='wait'&&(w==='wait'||w==='load')?'Cargando música…':'Silenciar';$('snd').classList.toggle('main',!s);$('snd').setAttribute('aria-pressed',s);if(!busyTry)$('try').textContent=trial?'Volver a la cuenta':'Ver ensayo';$('try').hidden=!trial&&Date.now()>=real}
+const note=t=>{$('note').textContent=t;$('note').hidden=!t};let busyTry=false;
+function photosNote(){const s=album.state();note(s==='nokey'?'Este enlace llegó incompleto y no trae las fotos. Ábrelo completo, con todo lo que va después del signo #.':s==='fail'?'No se pudieron cargar las fotos. Recarga la página.':'')}
 function drawFuse(rem,t,dt){
   const f=Math.max(0,Math.min(1,rem/1728e5)),X=u=>fuse.x+u*fuse.w,Y=u=>fuse.y+Math.sin(u*15)*5-34*Math.exp(-u*38);
   const path=(a,z)=>{c.beginPath();for(let i=0;i<=60;i++){const u=a+(z-a)*i/60;c.lineTo(X(u),Y(u))}};
@@ -288,10 +310,10 @@ let prev=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-prev)/1000);prev=now;const wall=Date.now(),T=trial||real,rem=T-wall,t=now/1000;
-  const m=rem<=0?'party':rem<=10000?'ten':'wait';if(m!==mode){const was=mode;setMode(m);if(m==='party'&&was==='ten'){sfx.say('¡Feliz año nuevo!',1);if(!calm)for(let i=0;i<7;i++)burst(W*(.08+i*.14),H*rnd(.15,.45),pick(kinds),1);fountain(W/2,H*.6,calm?20:140,H*.9)}}
+  const m=rem<=0?'party':rem<=10000?'ten':'wait';if(m!==mode){const was=mode;setMode(m);if(m==='party'&&was==='ten'){if(!calm)for(let i=0;i<7;i++)burst(W*(.08+i*.14),H*rnd(.15,.45),pick(kinds),1);fountain(W/2,H*.6,calm?20:140,H*.9)}}
   c.clearRect(0,0,W,H);
   if(m==='wait'){const s=Math.floor(rem/1000);put($('h'),Math.floor(s/3600),2);put($('m'),Math.floor(s/60)%60,2);put($('s'),s%60,2);put($('ms'),Math.floor(rem%1000),3);$('lamp').classList.toggle('on',rem%1000>500);if(s!==lastSec){lastSec=s;sfx.blip()}drawFuse(rem,t,dt)}
-  else if(m==='ten'){const n=Math.ceil(rem/1000);if(n!==lastSec){lastSec=n;put($('ten').firstChild,n,1);sfx.tick(n);sfx.say(String(n),1.3);fountain(W/2,H*.8,calm?6:50,H*.8)}}
+  else if(m==='ten'){const n=Math.ceil(rem/1000);if(n!==lastSec){lastSec=n;put($('ten').firstChild,n,1);fountain(W/2,H*.8,calm?6:50,H*.8)}}
   else{show(-rem/1000,now);album.tick(now)}
   if(m==='party')lastSec=-1;
   c.globalCompositeOperation='lighter';
@@ -306,23 +328,39 @@ requestAnimationFrame(frame);
 setInterval(()=>{const T=trial||real,p=(Date.now()-T)/1000;sfx.scene(mode,p);music.scene(mode,p)},80);
 
 /* ---------- controles ---------- */
-$('snd').onclick=async()=>{const w=sfx.set(!sfx.isOn());music.tap();await w;labels();awake()};
-$('try').onclick=async()=>{if(trial){trial=0;P=[];rockets=[]}else{trial=Date.now()+10400;if(!sfx.isOn()){const w=sfx.set(true);music.tap();await w}}labels()};
+async function sound(v){const w=sfx.set(v);if(v)music.tap();$('enter').hidden=true;await w;labels();awake()}
+$('snd').onclick=()=>sound(!sfx.isOn());
+$('enter').onclick=()=>sound(true);
+$('try').onclick=async()=>{if(busyTry)return;
+  if(trial){trial=0;P=[];rockets=[];note('');labels();return}
+  busyTry=true;$('try').textContent='Preparando ensayo…';if(!sfx.isOn())sound(true);
+  await Promise.race([Promise.all([sfx.ready(),album.done]),new Promise(s=>setTimeout(s,25000))]);
+  busyTry=false;trial=Date.now()+10900;photosNote();labels()};
 if(!document.fullscreenEnabled)$('full').hidden=true;
 $('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{});awake()};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'});
 function awake(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sfx.wake();if(sfx.isOn())awake()}});
 addEventListener('pointerdown',()=>sfx.wake());
-try{speechSynthesis.getVoices()}catch(e){}
+/* en la fiesta los botones se esconden solos; un toque o mover el ratón los regresa */
+let hush;const awakeUI=()=>{document.body.classList.remove('quiet');clearTimeout(hush);hush=setTimeout(()=>document.body.classList.add('quiet'),4500)};
+for(const e of ['pointerdown','pointermove','keydown'])addEventListener(e,awakeUI);awakeUI();
 /* ---------- Chromecast ---------- */
 const TV=/[?&]tv/.test(location.search)||!!navigator.presentation?.receiver;
-if(TV){document.body.classList.add('tv');sfx.set(true).then(labels)}
-const castMsg=t=>{$('castmsg').textContent=t;$('castmsg').hidden=!t};
-const manual=/Android/i.test(navigator.userAgent)?'En el celular: abre la app Google Home, elige tu Chromecast y toca Transmitir mi pantalla. Luego regresa aquí.':/iPhone|iPad/i.test(navigator.userAgent)?'Desde iPhone no se puede mandar al Chromecast. Abre este enlace en Chrome en una computadora.':'En Chrome: menú de tres puntos, Guardar y compartir, Transmitir. Elige tu tele y la fuente Transmitir pestaña.';
-let show2;
-$('cast').onclick=async()=>{castMsg('');if(!('PresentationRequest' in window)){castMsg(manual);return}
-  try{const q=new PresentationRequest([location.origin+location.pathname+'?tv=1'+location.hash]);show2=await q.start();castMsg('Se ve en la tele. Silencia esta pantalla para que no suene doble.')}catch(e){if(e.name!=='AbortError'&&e.name!=='NotAllowedError')castMsg(manual)}};
+if(TV){document.body.classList.add('tv');sfx.prep();sfx.set(true).then(labels)}
+const dev=/Android/i.test(navigator.userAgent)?'a':/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)?'i':'c';
+const steps={
+a:['Desde Android','<ol><li>Conecta el celular a la misma red wifi que la tele.</li><li>Abre la app Google Home y toca <b>Favoritos</b> o <b>Dispositivos</b>.</li><li>Mantén presionada tu tele o Chromecast.</li><li>Toca <b>Transmitir</b> y luego <b>Transmitir mi pantalla</b>.</li><li>Regresa a esta página, gira el celular y toca <b>Pantalla completa</b>.</li></ol>'],
+i:['Desde iPhone','<p>El iPhone solo manda su pantalla a teles con <b>AirPlay</b> o Apple TV, no a un Chromecast.</p><ol><li>Conecta el iPhone a la misma red wifi que la tele.</li><li>Abre el Centro de control: desliza desde la esquina de arriba a la derecha.</li><li>Toca <b>Duplicar pantalla</b> (dos rectángulos) y elige tu tele.</li><li>Regresa a esta página y gira el teléfono.</li></ol><p>Si tu tele usa Chromecast, manda este enlace a una computadora con Chrome o a un Android y proyecta desde ahí.</p>'],
+c:['Desde la computadora','<ol><li>Usa Google Chrome, en la misma red wifi que la tele.</li><li>Toca <b>Buscar mi Chromecast</b> y elige tu tele.</li><li>Si no aparece: menú de tres puntos, <b>Guardar y compartir</b>, <b>Transmitir</b>, y elige transmitir la pestaña.</li></ol>']};
+$('tvsteps').innerHTML=[dev,...'aic'.replace(dev,'')].map((k,i)=>i?`<details><summary>${steps[k][0]}</summary>${steps[k][1]}</details>`:`<h3>${steps[k][0]}</h3>${steps[k][1]}`).join('');
+let show2;$('tvgo').hidden=!(dev==='c'&&'PresentationRequest' in window);
+$('cast').onclick=()=>$('tvbox').showModal();$('tvclose').onclick=()=>$('tvbox').close();
+$('tvgo').onclick=async()=>{try{const k=localStorage.getItem('k'),q=new PresentationRequest([location.origin+location.pathname+'?tv=1'+(k?'#k='+k:'')]);show2=await q.start();$('tvbox').close();if(sfx.isOn())sound(false);note('Ya se ve en la tele. Silencié esta pantalla para que no suene doble.')}catch(e){if(e.name!=='AbortError'&&e.name!=='NotAllowedError')$('tvgo').textContent='No encontré la tele. Sigue el paso 3'}};
+$('tvcopy').onclick=async()=>{let k='';try{k=localStorage.getItem('k')||''}catch(e){}const u=location.origin+location.pathname+(k?'#k='+k:'');try{await navigator.clipboard.writeText(u);$('tvcopy').textContent='Enlace copiado'}catch(e){$('tvcopy').textContent=u}};
+/* precarga: al primer toque todo está listo. Si el navegador deja sonar sin toque, arranca solo */
+sfx.prep();if(!TV){$('enter').hidden=false;sfx.canStart().then(y=>{if(y&&!sfx.isOn())sound(true)})}
+photosNote();album.done.then(photosNote);
 labels();
 }
 </script>
