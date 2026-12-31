@@ -333,8 +333,13 @@ var _a, _b;
       });
     } catch (e) {
     }
+  }, verGuia2 = function(k) {
+    $("tvsteps").innerHTML = guia.html(k);
+    document.querySelectorAll("#tvtabs button").forEach((b2) => b2.setAttribute("aria-pressed", b2.dataset.k === k));
+    $("tvgo").hidden = !(k === "c" && dev === "c" && "PresentationRequest" in window);
+    if ($("tvcode")) $("tvcode").textContent = codigo;
   };
-  var setZone = setZone2, put = put2, size = size2, place = place2, spark = spark2, burst = burst2, rocket = rocket2, fountain = fountain2, show = show2, setMode = setMode2, labels = labels2, photosNote = photosNote2, drawFuse = drawFuse2, drawCrowd = drawCrowd2, frame = frame2, awake = awake2;
+  var setZone = setZone2, put = put2, size = size2, place = place2, spark = spark2, burst = burst2, rocket = rocket2, fountain = fountain2, show = show2, setMode = setMode2, labels = labels2, photosNote = photosNote2, drawFuse = drawFuse2, drawCrowd = drawCrowd2, frame = frame2, awake = awake2, verGuia = verGuia2;
   const $ = (i) => document.getElementById(i), R = Math.random, TAU = Math.PI * 2, rnd = (a, b2) => a + R() * (b2 - a), pick = (a) => a[R() * a.length | 0];
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, LOOP = 120;
   const zones = { local: () => +new Date(2027, 0, 1), mx: () => Date.UTC(2027, 0, 1, 6), co: () => Date.UTC(2027, 0, 1, 5) };
@@ -776,23 +781,110 @@ var _a, _b;
     sfx.set(true).then(labels2);
   }
   const dev = /Android/i.test(navigator.userAgent) ? "a" : /iPhone|iPad|iPod/i.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1 ? "i" : "c";
-  const steps = {
-    a: ["Desde Android", "<ol><li>Conecta el celular a la misma red wifi que la tele.</li><li>Abre la app Google Home y toca <b>Favoritos</b> o <b>Dispositivos</b>.</li><li>Mantén presionada tu tele o Chromecast.</li><li>Toca <b>Transmitir</b> y luego <b>Transmitir mi pantalla</b>.</li><li>Regresa a esta página, gira el celular y toca <b>Pantalla completa</b>.</li></ol>"],
-    i: ["Desde iPhone", "<p>Es gratis y ya viene en el iPhone, sin apps ni suscripción. Tu tele debe tener <b>AirPlay</b> o un Apple TV.</p><ol><li>Conecta el iPhone a la misma red wifi que la tele.</li><li>Abre el Centro de control: desliza desde la esquina de arriba a la derecha.</li><li>Toca <b>Duplicar pantalla</b> (dos rectángulos) y elige tu tele.</li><li>Regresa a esta página y gira el teléfono.</li></ol><p>Si te pide pagar, es otra app: ciérrala. No la necesitas.</p>"],
-    c: ["Desde la computadora", "<ol><li>Usa Google Chrome, en la misma red wifi que la tele.</li><li>Toca <b>Buscar mi Chromecast</b> y elige tu tele.</li><li>Si no aparece: menú de tres puntos, <b>Guardar y compartir</b>, <b>Transmitir</b>, y elige transmitir la pestaña.</li></ol>"]
+  const guia = (() => {
+    const B = "#0b2f39", P2 = "#1d4a57", K = "#3a7383", C = "#fff4dc", R2 = "#ff4038", G = "#f3cf68";
+    const rr = (x, y, w, h, r, f, s = "") => '<rect x="'.concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '" rx="').concat(r, '" fill="').concat(f, '" ').concat(s, "/>");
+    const tx = (x, y, t, z = 13, f = C, a = "start", w = 600) => '<text x="'.concat(x, '" y="').concat(y, '" font-size="').concat(z, '" fill="').concat(f, '" text-anchor="').concat(a, '" font-weight="').concat(w, '">').concat(t, "</text>");
+    const ring = (x, y, r) => '<circle cx="'.concat(x, '" cy="').concat(y, '" r="').concat(r, '" fill="none" stroke="').concat(R2, '" stroke-width="5"/>');
+    const box = (x, y, w, h) => rr(x, y, w, h, 10, "none", 'stroke="'.concat(R2, '" stroke-width="5"'));
+    const arrow = (x1, y1, x2, y2) => {
+      const a = Math.atan2(y2 - y1, x2 - x1), q = (d, l) => "".concat(x2 - Math.cos(a + d) * l, ",").concat(y2 - Math.sin(a + d) * l);
+      return '<path d="M'.concat(x1, " ").concat(y1, "L").concat(x2 - Math.cos(a) * 12, " ").concat(y2 - Math.sin(a) * 12, '" stroke="').concat(R2, '" stroke-width="7" stroke-linecap="round"/><polygon points="').concat(x2, ",").concat(y2, " ").concat(q(0.5, 22), " ").concat(q(-0.5, 22), '" fill="').concat(R2, '"/>');
+    };
+    const wifi = (x, y, s = 1, c2 = C) => '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')" fill="none" stroke="').concat(c2, '" stroke-width="3" stroke-linecap="round"><path d="M-14-10Q0-23 14-10M-9-4Q0-12 9-4"/><circle cy="3" r="2" fill="').concat(c2, '"/></g>');
+    const two = (x, y, s = 1) => '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')" stroke="#fff" stroke-width="2.6">').concat(rr(-13, -11, 19, 14, 3, "none")).concat(rr(-6, -5, 20, 15, 3, K), "</g>");
+    const cast = (x, y, s = 1) => '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M-13-4V-10H13V10H3M-13 2Q-5 2-5 10M-13-1"/><circle cx="-12" cy="9" r="1.5" fill="#fff"/></g>');
+    const tv = (x, y, w, h, inn = "") => rr(x, y, w, h, 6, "#020b0e", 'stroke="'.concat(C, '" stroke-width="3"')) + '<path d="M'.concat(x + w * 0.3, " ").concat(y + h + 9, "H").concat(x + w * 0.7, '" stroke="').concat(C, '" stroke-width="4" stroke-linecap="round"/>') + inn;
+    const reloj = (x, y, z) => tx(x, y, "12:34:56", z, R2, "middle") + tx(x, y - z * 1.15, "¡Ya viene el 2027!", z * 0.52, G, "middle");
+    const S = (b2, l) => '<svg viewBox="0 0 300 190" role="img" aria-label="'.concat(l, '" font-family="Outfit,sans-serif">').concat(rr(0, 0, 300, 190, 12, B)).concat(b2, "</svg>");
+    const cel = (b2) => '<path d="M60 190V30Q60 10 80 10H220Q240 10 240 30V190" fill="#06191f" stroke="'.concat(C, '" stroke-width="3"/>') + b2;
+    const barra = tx(76, 31, "9:41", 11) + wifi(200, 30, 0.5) + rr(212, 22, 17, 9, 2.5, C);
+    const apps = (y0 = 48) => [0, 1, 2].map((j) => [0, 1, 2, 3].map((i) => rr(76 + i * 39, y0 + j * 44, 30, 30, 8, ["#3a7383", "#b8862b", "#2f8f7e", "#8a4b57", "#54669c"][(i * 2 + j * 3) % 5])).join("")).join("");
+    const laptop = (x, y) => rr(x, y, 86, 54, 5, "#020b0e", 'stroke="'.concat(C, '" stroke-width="3"')) + '<path d="M'.concat(x - 10, " ").concat(y + 62, "H").concat(x + 96, '" stroke="').concat(C, '" stroke-width="6" stroke-linecap="round"/>');
+    const phone = (x, y) => rr(x, y, 38, 72, 8, "#020b0e", 'stroke="'.concat(C, '" stroke-width="3"'));
+    const red = (q) => S(q + wifi(q.includes("L") ? 96 : 75, q.includes("86") ? 84 : 80, 1, G) + tv(168, 52, 104, 64) + wifi(220, 90, 1, G) + tx(150, 163, "El mismo wifi en los dos", 15, C, "middle"), "Los dos aparatos con el mismo wifi");
+    const lista = (t, otra, tele = "Tu tele") => S(cel(barra + rr(74, 48, 152, 130, 14, P2) + tx(150, 70, t, 13, C, "middle") + rr(84, 82, 132, 34, 9, K) + tx(98, 104, tele, 14) + rr(84, 124, 132, 34, 9, "#16404c") + tx(98, 146, otra, 13, "#9fc0c6", void 0, 400) + box(80, 78, 140, 42)), "Lista de pantallas: toca el nombre de tu tele");
+    const girar = S(rr(18, 66, 104, 56, 9, "#020b0e", 'stroke="'.concat(C, '" stroke-width="3"')) + reloj(70, 104, 19) + arrow(130, 94, 160, 94) + tv(168, 46, 116, 72, reloj(226, 92, 22)) + tx(150, 163, "Celular de lado", 15, C, "middle"), "El celular de lado y la cuenta regresiva en la tele");
+    const paso = (t, s) => "<li><p>".concat(t, "</p>").concat(s, "</li>");
+    const cc = cel(rr(74, 20, 72, 66, 14, P2) + [[92, 38], [127, 38], [92, 68]].map(([x, y]) => '<circle cx="'.concat(x, '" cy="').concat(y, '" r="13" fill="').concat(K, '"/>')).join("") + wifi(92, 72, 0.55) + rr(154, 20, 72, 66, 14, P2) + tx(190, 50, "Música", 11, C, "middle") + tx(190, 72, "▶", 15, C, "middle") + '<circle cx="91" cy="110" r="16" fill="'.concat(P2, '"/>') + rr(85, 108, 12, 9, 2, C) + '<path d="M87 108V104Q91 98 95 104V108" fill="none" stroke="'.concat(C, '" stroke-width="2"/><circle cx="129" cy="110" r="16" fill="#2a7fc0"/>') + two(129, 110, 0.85) + rr(154, 94, 32, 74, 14, P2) + tx(170, 158, "☀", 14, G, "middle") + rr(194, 94, 32, 74, 14, P2) + tx(210, 158, "♪", 14, C, "middle") + rr(74, 134, 72, 32, 14, P2));
+    const ico = (y, q) => rr(74, y, 44, 38, 13, P2) + q, rap = (y, t) => rr(126, y, 100, 38, 13, "#2a7fc0") + cast(144, y + 19, 0.65) + tx(159, y + 24, t, 12);
+    const venta = (b2) => rr(14, 14, 272, 190, 10, "#12272e", 'stroke="'.concat(C, '" stroke-width="3"')) + rr(26, 24, 90, 18, 6, P2) + tx(34, 37, "2027", 11) + rr(26, 48, 212, 20, 10, P2) + tx(38, 62, "feliz-ano-2027…", 11, "#cfe3e6", void 0, 400) + '<g fill="'.concat(C, '"><circle cx="264" cy="51" r="2.6"/><circle cx="264" cy="58" r="2.6"/><circle cx="264" cy="65" r="2.6"/></g>') + b2;
+    const menu = (ls, k, l) => S(rr(30, 8, 240, 174, 10, "#12272e", 'stroke="'.concat(C, '" stroke-width="2"')) + ls.map((t, i) => tx(48, 38 + i * 31, t, 14, i === k ? "#fff" : "#9fc0c6", void 0, i === k ? 600 : 400)).join("") + box(36, 18 + k * 31, 228, 30), l);
+    const G2 = {
+      i: [
+        "iPhone",
+        [
+          ["Conecta el iPhone y la tele al mismo wifi.", red(phone(56, 48))],
+          ["En la pantalla de las apps, pon el dedo en la pila, arriba a la derecha, y jálalo hacia abajo.", S(cel(barra + apps() + ring(220, 27, 17) + arrow(220, 50, 214, 128)), "Desliza hacia abajo desde la pila")],
+          ["Toca el botón de los dos cuadritos encimados. Está a la derecha del candado.", S(cc + ring(129, 110, 22) + arrow(34, 160, 108, 122), "Botón de duplicar pantalla, a la derecha del candado")],
+          ["Toca el nombre de tu tele. Si ella muestra un código, escríbelo en el iPhone.", lista("Duplicar pantalla", "Otra pantalla")],
+          ["Regresa a esta página y pon el teléfono de lado.", girar]
+        ],
+        "Entra otra vez a los dos cuadritos y toca <b>Dejar de duplicar</b>.",
+        "Si no sale tu tele, no tiene AirPlay o lo tiene apagado. Usa <b>Computadora</b> o <b>En la tele</b>.",
+        ["¿Te pide pagar? Es otra app. Ciérrala: lo del iPhone es gratis.", S(rr(70, 16, 160, 158, 14, P2) + tx(150, 48, "PREMIUM", 18, G, "middle") + rr(88, 64, 124, 38, 8, K) + tx(150, 89, "$ $ $", 18, C, "middle") + rr(88, 116, 124, 34, 17, "#2a7fc0") + tx(150, 138, "Suscribirme", 14, C, "middle") + '<path d="M62 20L238 170M238 20L62 170" stroke="'.concat(R2, '" stroke-width="9" stroke-linecap="round"/>'), "Pantalla de pago tachada")]
+      ],
+      a: [
+        "Android",
+        [
+          ["Conecta el celular y la tele al mismo wifi.", red(phone(56, 48))],
+          ["Pon dos dedos arriba de la pantalla y jálalos hacia abajo.", S(cel(barra + apps() + '<circle cx="130" cy="36" r="10" fill="'.concat(R2, '"/><circle cx="170" cy="36" r="10" fill="').concat(R2, '"/>') + arrow(130, 46, 130, 130) + arrow(170, 46, 170, 130)), "Desliza hacia abajo con dos dedos")],
+          ["Toca <b>Smart View</b> si es Samsung. En otros dice <b>Transmitir</b> o <b>Enviar pantalla</b>. Si no lo ves, desliza los botones hacia un lado.", S(cel(barra + ico(44, wifi(96, 68, 0.6)) + ico(90, tx(96, 115, "☀", 16, C, "middle")) + ico(136, tx(96, 161, "✈", 16, C, "middle")) + rr(126, 44, 100, 38, 13, P2) + tx(176, 68, "Sonido", 12, C, "middle") + rap(90, "Smart View") + rap(136, "Transmitir") + box(121, 85, 110, 47) + box(121, 132, 110, 46)), "Botón Smart View o Transmitir")],
+          ["Toca el nombre de tu tele y luego <b>Iniciar</b>.", lista("Elige tu pantalla", "Otra pantalla")],
+          ["Regresa a esta página, pon el celular de lado y toca <b>Pantalla completa</b>.", girar]
+        ],
+        "Entra otra vez al mismo botón y toca <b>Desconectar</b> o <b>Detener</b>.",
+        "Si no sale tu tele, usa <b>Computadora</b> o <b>En la tele</b>."
+      ],
+      c: [
+        "Computadora",
+        [
+          ["Conecta la computadora y la tele al mismo wifi. Abre esta página en Google Chrome.", red(laptop(32, 54))],
+          ["Haz clic en los tres puntitos, arriba a la derecha.", S(venta(reloj(140, 130, 30)) + ring(264, 58, 17) + arrow(218, 132, 252, 78), "Tres puntitos arriba a la derecha de Chrome")],
+          ["Haz clic en <b>Enviar, guardar y compartir</b>. En otros Chrome dice <b>Transmitir, guardar y compartir</b>.", menu(["Traducir", "Buscar y editar", "Enviar, guardar y compartir", "Más herramientas", "Configuración"], 2, "Renglón Enviar, guardar y compartir")],
+          ["Haz clic en <b>Enviar</b> o <b>Transmitir</b>.", menu(["Enviar…", "Guardar página como…", "Crear acceso directo…", "Copiar enlace"], 0, "Renglón Enviar")],
+          ["Haz clic en el nombre de tu tele.", S(rr(40, 18, 220, 154, 12, P2) + tx(58, 46, "Enviar pestaña", 15) + rr(54, 62, 192, 40, 8, K) + cast(76, 82, 0.7) + tx(98, 87, "Tu tele", 15) + rr(54, 112, 192, 40, 8, "#16404c") + cast(76, 132, 0.7) + tx(98, 137, "Otra pantalla", 14, "#9fc0c6", void 0, 400) + box(49, 57, 202, 50), "Lista de pantallas: tu tele")],
+          ["Regresa a la página y haz clic en <b>Pantalla completa</b>.", S(venta(reloj(150, 112, 26) + rr(82, 132, 136, 32, 16, "#020b0e", 'stroke="'.concat(G, '" stroke-width="2"')) + tx(150, 153, "Pantalla completa", 13, C, "middle") + box(76, 126, 148, 44)), "Botón Pantalla completa")]
+        ],
+        "Repite los pasos 2 a 4 y haz clic en tu tele o en <b>Detener</b>.",
+        "Si no sale tu tele, usa un cable HDMI de la computadora a la tele."
+      ],
+      t: [
+        "En la tele",
+        [
+          ["Con el control, abre el navegador de la tele. Se llama <b>Internet</b> o <b>Navegador web</b> y suele tener un mundo.", S(tv(20, 16, 260, 140, [0, 1, 2, 3].map((i) => rr(34 + i * 60, 70, 52, 52, 9, ["#8a2f35", "#3a7383", "#2a7fc0", "#b8862b"][i])).join("") + tx(36, 50, "Apps", 15) + '<g fill="none" stroke="#fff" stroke-width="2.4"><circle cx="180" cy="90" r="13"/><ellipse cx="180" cy="90" rx="5.5" ry="13"/><path d="M167 90H193"/></g>' + tx(180, 117, "Internet", 10, C, "middle") + box(149, 65, 62, 62)), "Icono de Internet en el menú de la tele")],
+          ['Escribe esta dirección, sin espacios:<b class="big">feliz-ano-2027.onrender.com/tv</b>', S(tv(20, 16, 260, 140, rr(34, 34, 232, 34, 9, P2) + tx(150, 56, "feliz-ano-2027.onrender.com/tv", 13.5, C, "middle") + box(29, 29, 242, 44) + [0, 1, 2].map((j) => [...Array(10)].map((_, i) => rr(36 + i * 23, 86 + j * 20, 19, 16, 3, K)).join("")).join("")), "Dirección escrita en el navegador de la tele")],
+          ['Escribe el código familiar:<b class="big" id="tvcode">…</b>', S(tv(20, 16, 260, 140, tx(150, 52, "Cuenta regresiva 2027", 16, G, "middle") + rr(80, 68, 140, 34, 8, C) + tx(150, 91, "código", 16, "#1a1200", "middle") + rr(105, 114, 90, 28, 14, G) + tx(150, 133, "Empezar", 13, "#2a1a00", "middle") + box(74, 62, 152, 46)), "Cuadro para escribir el código")],
+          ["Elige <b>Empezar</b> y presiona OK en el control.", S(tv(20, 16, 260, 140, reloj(150, 104, 42)), "La cuenta regresiva en la tele")]
+        ],
+        "Presiona <b>Inicio</b> o <b>Regresar</b> en el control.",
+        "Si tu tele no trae navegador o se ve lenta, usa <b>Computadora</b>."
+      ]
+    };
+    const html = (k) => {
+      const [, p, stop, no, extra] = G2[k];
+      return '<ol class="pasos">'.concat(p.map((x) => paso(...x)).join(""), "</ol>").concat(extra ? '<div class="ojo"><p>'.concat(extra[0], "</p>").concat(extra[1], "</div>") : "", "<h3>Para quitarla de la tele</h3><p>").concat(stop, "</p><h3>Si no funciona</h3><p>").concat(no, '</p><p class="nota">Los dibujos son una guía. En tu aparato puede verse un poco distinto.</p>');
+    };
+    return { tabs: Object.keys(G2).map((k) => [k, G2[k][0]]), html };
+  })();
+  let codigo = "…";
+  $("tvtabs").innerHTML = guia.tabs.map(([k, t]) => '<button data-k="'.concat(k, '">').concat(t, "</button>")).join("");
+  $("tvtabs").onclick = (e) => {
+    const b2 = e.target.closest("button");
+    if (b2) verGuia2(b2.dataset.k);
   };
-  $("tvsteps").innerHTML = [dev, ..."aic".replace(dev, "")].map((k, i) => i ? "<details><summary>".concat(steps[k][0], "</summary>").concat(steps[k][1], "</details>") : "<h3>".concat(steps[k][0], "</h3>").concat(steps[k][1])).join("");
+  verGuia2(dev);
   let show22;
-  $("tvgo").hidden = !(dev === "c" && "PresentationRequest" in window);
   $("cast").onclick = async () => {
     $("tvbox").showModal();
     $("tvbox").scrollTop = 0;
     try {
       const by = (s) => Uint8Array.from(atob(s), (c2) => c2.charCodeAt(0)), k = localStorage.getItem("k"), j = await (await fetch("tv.json")).json(), key = await crypto.subtle.importKey("raw", by(k.replace(/-/g, "+").replace(/_/g, "/")), "AES-GCM", false, ["decrypt"]);
-      $("tvcode").textContent = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: by(j.j) }, key, by(j.c)));
+      codigo = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: by(j.j) }, key, by(j.c)));
     } catch (e) {
-      $("tvcode").textContent = "abre el enlace familiar completo para verlo";
+      codigo = "abre el enlace familiar completo para verlo";
     }
+    if ($("tvcode")) $("tvcode").textContent = codigo;
   };
   $("tvclose").onclick = () => $("tvbox").close();
   $("tvgo").onclick = async () => {
@@ -803,7 +895,7 @@ var _a, _b;
       if (sfx.isOn()) sound(false);
       note("Ya se ve en la tele. Silencié esta pantalla para que no suene doble.");
     } catch (e) {
-      if (e.name !== "AbortError" && e.name !== "NotAllowedError") $("tvgo").textContent = "No encontré la tele. Sigue el paso 3";
+      if (e.name !== "AbortError" && e.name !== "NotAllowedError") $("tvgo").textContent = "No encontré la tele. Sigue los pasos";
     }
   };
   $("tvcopy").onclick = async () => {
@@ -829,7 +921,7 @@ var _a, _b;
   }
   photosNote2();
   album.done.then(photosNote2);
-  const VER = "5";
+  const VER = "6";
   async function fresh() {
     try {
       if (trial || busyTry || mode && mode !== "wait" || real - Date.now() < 3e5) return;
